@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СТРОЙГРАД — Ремонт квартир под ключ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            stone: '#F4F2ED',
+            card: '#EAE6DF',
+            graphite: '#121316',
+            brass: '#B45309',
+          },
+          fontFamily: {
+            serif: ['Cormorant Garamond', 'serif'],
+            sans: ['Golos Text', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #F4F2ED; color: #121316; overflow-x: hidden; }
+    .line-divider { border-bottom: 1px solid rgba(18, 19, 22, 0.12); }
+    .line-top { border-top: 1px solid rgba(18, 19, 22, 0.12); }
+    .line-left { border-left: 1px solid rgba(18, 19, 22, 0.12); }
+    .line-right { border-right: 1px solid rgba(18, 19, 22, 0.12); }
+
+    /* ===== ФОНОВЫЕ ГРАДИЕНТНЫЕ ПЯТНА ===== */
+    .bg-blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+    .blob-1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(180,83,9,0.22), transparent 70%);
+      top: -140px; right: -120px;
+    }
+    .blob-2 {
+      width: 460px; height: 460px;
+      background: radial-gradient(circle, rgba(18,19,22,0.12), transparent 70%);
+      bottom: -160px; left: -140px;
+    }
+    .blob-3 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(180,83,9,0.14), transparent 70%);
+      top: 40%; left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* ===== БЕГУЩАЯ СТРОКА ===== */
+    .marquee-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      border-top: 1px solid rgba(18, 19, 22, 0.12);
+      border-bottom: 1px solid rgba(18, 19, 22, 0.12);
+      background: #121316;
+    }
+    .marquee-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 3rem;
+      padding: 1.1rem 0;
+      animation: marquee 28s linear infinite;
+      will-change: transform;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #F4F2ED;
+      white-space: nowrap;
+    }
+    .marquee-dot {
+      width: 6px; height: 6px;
+      background: #B45309;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    /* ===== СЛАЙДЕР ДО/ПОСЛЕ ===== */
+    .comparison-slider {
+      position: relative;
+      overflow: hidden;
+      cursor: ew-resize;
+      user-select: none;
+      touch-action: none;
+      border-radius: 0;
+    }
+    .comparison-slider img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+    .comparison-after {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .comparison-after img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      max-width: none;
+      height: 100%;
+      object-fit: cover;
+    }
+    .comparison-handle {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 2px;
+      height: 100%;
+      background: #B45309;
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .comparison-handle::after {
+      content: '◂ ▸';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #B45309;
+      color: #F4F2ED;
+      font-size: 12px;
+      letter-spacing: 2px;
+      padding: 8px 12px;
+      white-space: nowrap;
+      border-radius: 0;
+    }
+    .comparison-label {
+      position: absolute;
+      bottom: 16px;
+      padding: 6px 14px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: rgba(18, 19, 22, 0.75);
+      color: #F4F2ED;
+      z-index: 5;
+    }
+    .comparison-label.before { left: 16px; }
+    .comparison-label.after { right: 16px; }
+
+    /* ===== ПОЛЗУНОК ===== */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: rgba(18, 19, 22, 0.2);
+      outline: none;
+      border-radius: 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #B45309;
+      cursor: pointer;
+      border-radius: 0;
+      border: 2px solid #F4F2ED;
+      transition: transform 0.2s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      background: #B45309;
+      cursor: pointer;
+      border-radius: 0;
+      border: 2px solid #F4F2ED;
+    }
+
+    /* ===== ЧЕКБОКС ===== */
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1px solid rgba(18, 19, 22, 0.3);
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .custom-checkbox:checked {
+      background: #B45309;
+      border-color: #B45309;
+    }
+    .custom-checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #F4F2ED;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* ===== МОДАЛКА ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 19, 22, 0.85);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    /* ===== ПОЯВЛЕНИЕ ===== */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== ZOOM ФОТО В РАМКАХ ===== */
+    .img-zoom-wrap { overflow: hidden; }
+    .img-zoom-wrap img {
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .img-zoom-wrap:hover img { transform: scale(1.06); }
+
+    /* ===== FAQ АККОРДЕОН ===== */
+    .faq-item { border-bottom: 1px solid rgba(18, 19, 22, 0.12); }
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      width: 100%;
+      text-align: left;
+      padding: 1.4rem 0;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      line-height: 1.3;
+      color: #121316;
+      transition: color 0.3s ease;
+    }
+    .faq-question:hover { color: #B45309; }
+    .faq-icon {
+      flex-shrink: 0;
+      width: 22px; height: 22px;
+      position: relative;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .faq-icon::before,
+    .faq-icon::after {
+      content: '';
+      position: absolute;
+      background: #B45309;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .faq-icon::before {
+      top: 50%; left: 0;
+      width: 100%; height: 1.5px;
+      transform: translateY(-50%);
+    }
+    .faq-icon::after {
+      left: 50%; top: 0;
+      width: 1.5px; height: 100%;
+      transform: translateX(-50%);
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, padding 0.4s ease;
+      opacity: 0;
+      padding-bottom: 0;
+    }
+    .faq-item.open .faq-answer {
+      opacity: 1;
+      padding-bottom: 1.6rem;
+    }
+    .faq-answer p {
+      color: rgba(18, 19, 22, 0.65);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      max-width: 60ch;
+    }
+
+    /* ===== ПЛАВАЮЩАЯ КНОПКА ===== */
+    .floating-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #121316;
+      color: #F4F2ED;
+      padding: 0.95rem 1.3rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid rgba(244,242,237,0.12);
+      box-shadow: 0 12px 40px rgba(18,19,22,0.28);
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), background 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    .floating-btn:hover {
+      background: #B45309;
+      transform: translateY(-3px);
+      box-shadow: 0 18px 50px rgba(180,83,9,0.4);
+    }
+    .floating-btn .dot {
+      width: 8px; height: 8px;
+      border-radius: 9999px;
+      background: #B45309;
+      transition: background 0.3s ease;
+      animation: pulse-dot 2s infinite;
+    }
+    .floating-btn:hover .dot { background: #F4F2ED; }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(180,83,9,0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(180,83,9,0); }
+    }
+    @media (max-width: 640px) {
+      .floating-btn { right: 14px; bottom: 14px; padding: 0.8rem 1rem; font-size: 0.7rem; }
+    }
+
+    /* ===== СЧЁТЧИКИ ===== */
+    .counter-num {
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased relative">
+
+  <!-- Фоновые пятна -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- ШАПКА -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-stone/90 backdrop-blur-sm line-divider">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <a href="#" class="font-serif text-xl sm:text-2xl tracking-tight text-graphite">
+          СТРОЙ<span class="text-brass">ГРАД</span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-8 text-sm tracking-wide">
+          <a href="#projects" class="hover:text-brass transition-colors">Проекты</a>
+          <a href="#process" class="hover:text-brass transition-colors">Этапы</a>
+          <a href="#calculator" class="hover:text-brass transition-colors">Калькулятор</a>
+          <a href="#reviews" class="hover:text-brass transition-colors">Отзывы</a>
+        </nav>
+        <div class="flex items-center gap-4">
+          <button onclick="openModal()" class="hidden sm:inline-flex items-center gap-2 text-sm tracking-wide border-b border-brass pb-0.5 hover:text-brass transition-colors">
+            Записаться на замер
+            <span class="text-brass">→</span>
+          </button>
+          <button id="burgerBtn" class="lg:hidden flex flex-col gap-1.5 w-6 h-6 justify-center" onclick="toggleMobileMenu()">
+            <span class="block w-6 h-px bg-graphite transition-transform"></span>
+            <span class="block w-6 h-px bg-graphite transition-opacity"></span>
+            <span class="block w-6 h-px bg-graphite transition-transform"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden lg:hidden bg-stone line-top">
+      <div class="max-w-[1400px] mx-auto px-5 sm:px-8 py-6 flex flex-col gap-4 text-sm">
+        <a href="#projects" class="py-2 line-divider" onclick="toggleMobileMenu()">Проекты</a>
+        <a href="#process" class="py-2 line-divider" onclick="toggleMobileMenu()">Этапы</a>
+        <a href="#calculator" class="py-2 line-divider" onclick="toggleMobileMenu()">Калькулятор</a>
+        <a href="#reviews" class="py-2 line-divider" onclick="toggleMobileMenu()">Отзывы</a>
+        <button onclick="openModal(); toggleMobileMenu()" class="text-left py-2 text-brass">Записаться на замер →</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="pt-24 sm:pt-28 lg:pt-36 pb-12 lg:pb-20 relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div class="lg:col-span-7 fade-up">
+          <p class="text-xs tracking-[0.2em] uppercase text-brass mb-4 lg:mb-6">Архитектурно-строительное бюро</p>
+          <h1 class="font-serif text-[2.5rem] sm:text-5xl lg:text-6xl xl:text-7xl leading-[1.05] tracking-tight mb-6 lg:mb-8">
+            Ремонт квартир<br>
+            <em class="italic text-brass">под ключ</em><br>
+            без скрытых доплат
+          </h1>
+          <p class="text-base sm:text-lg text-graphite/70 max-w-xl mb-8 lg:mb-10 leading-relaxed">
+            Проектируем и строим интерьеры, в которых хочется жить. Фиксированная смета, прозрачные этапы, фотоотчёты каждый день.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4">
+            <button onclick="openModal()" class="inline-flex items-center justify-center gap-2 bg-graphite text-stone px-8 py-4 text-sm tracking-wide hover:bg-brass transition-colors">
+              Записаться на замер
+              <span>→</span>
+            </button>
+            <a href="#calculator" class="inline-flex items-center justify-center gap-2 border border-graphite/30 px-8 py-4 text-sm tracking-wide hover:border-brass hover:text-brass transition-colors">
+              Рассчитать смету
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 fade-up" style="transition-delay: 0.15s;">
+          <div class="relative">
+            <div class="img-zoom-wrap">
+              <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=80" alt="Современный интерьер гостиной" class="w-full aspect-[4/5] object-cover" loading="eager">
+            </div>
+            <div class="absolute -bottom-6 -left-4 sm:-left-6 bg-stone border border-graphite/10 p-5 sm:p-6 flex flex-col gap-4 sm:gap-6">
+              <div class="flex items-baseline gap-3">
+                <span class="font-serif text-3xl sm:text-4xl text-brass">0 ₽</span>
+                <span class="text-xs tracking-wide text-graphite/60 leading-tight">скрытых<br>доплат</span>
+              </div>
+              <div class="w-full h-px bg-graphite/10"></div>
+              <div class="flex items-baseline gap-3">
+                <span class="font-serif text-3xl sm:text-4xl text-brass">3</span>
+                <span class="text-xs tracking-wide text-graphite/60 leading-tight">года<br>гарантии</span>
+              </div>
+              <div class="w-full h-px bg-graphite/10"></div>
+              <div class="flex items-baseline gap-3">
+                <span class="font-serif text-3xl sm:text-4xl text-brass">24/7</span>
+                <span class="text-xs tracking-wide text-graphite/60 leading-tight">фотоотчёты<br>с объекта</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЕГУЩАЯ СТРОКА -->
+  <div class="marquee-wrap relative z-10" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item"><span class="marquee-dot"></span>Фиксированная смета в договоре</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Гарантия 3 года</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Ежедневные фотоотчёты</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>0 ₽ скрытых доплат</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Сдача точно в срок</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Собственные бригады</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Фиксированная смета в договоре</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Гарантия 3 года</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Ежедневные фотоотчёты</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>0 ₽ скрытых доплат</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Сдача точно в срок</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Собственные бригады</span>
+    </div>
+  </div>
+
+  <!-- СЛАЙДЕР ДО / ПОСЛЕ -->
+  <section class="py-12 lg:py-20 line-top relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 mb-8 lg:mb-12 fade-up">
+        <div class="lg:col-span-5">
+          <p class="text-xs tracking-[0.2em] uppercase text-brass mb-3">До / После</p>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight">
+            От бетона<br><em class="italic">до готового интерьера</em>
+          </h2>
+        </div>
+        <div class="lg:col-span-7 flex items-end">
+          <p class="text-graphite/70 max-w-lg">Потяните ползунок, чтобы увидеть разницу между квартирой от застройщика и результатом нашей работы.</p>
+        </div>
+      </div>
+      <div class="comparison-slider fade-up" id="comparisonSlider">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1400&q=80" alt="Готовый интерьер после ремонта">
+        <div class="comparison-after" id="comparisonAfter">
+          <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?w=1400&q=80" alt="Пустая комната с бетонными стенами в процессе ремонта">
+        </div>
+        <div class="comparison-handle" id="comparisonHandle"></div>
+        <span class="comparison-label before">До</span>
+        <span class="comparison-label after">После</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЧЁТЧИКИ -->
+  <section class="py-12 lg:py-16 line-top relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-0 line-top fade-up">
+        <div class="p-6 sm:p-8 lg:p-10 line-right">
+          <p class="font-serif text-5xl sm:text-6xl lg:text-7xl text-brass mb-2">
+            <span class="counter-num" data-target="12">0</span><span class="text-2xl sm:text-3xl align-top">+</span>
+          </p>
+          <p class="text-sm tracking-wide text-graphite/60 uppercase">лет опыта на рынке</p>
+        </div>
+        <div class="p-6 sm:p-8 lg:p-10 lg:line-right line-top sm:line-top-0">
+          <p class="font-serif text-5xl sm:text-6xl lg:text-7xl text-brass mb-2">
+            <span class="counter-num" data-target="480">0</span><span class="text-2xl sm:text-3xl align-top">+</span>
+          </p>
+          <p class="text-sm tracking-wide text-graphite/60 uppercase">сданных объектов</p>
+        </div>
+        <div class="p-6 sm:p-8 lg:p-10 line-top sm:line-top-0">
+          <p class="font-serif text-5xl sm:text-6xl lg:text-7xl text-brass mb-2">
+            <span class="counter-num" data-target="3">0</span><span class="text-2xl sm:text-3xl align-top">года</span>
+          </p>
+          <p class="text-sm tracking-wide text-graphite/60 uppercase">гарантии на работы</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- КАЛЬКУЛЯТОР -->
+  <section id="calculator" class="py-12 lg:py-20 line-top relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 mb-8 lg:mb-12 fade-up">
+        <div class="lg:col-span-5">
+          <p class="text-xs tracking-[0.2em] uppercase text-brass mb-3">Калькулятор</p>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight">
+            Рассчитайте<br><em class="italic">стоимость ремонта</em>
+          </h2>
+        </div>
+        <div class="lg:col-span-7 flex items-end">
+          <p class="text-graphite/70 max-w-lg">Ориентировочная стоимость и срок. Точная смета — после замера.</p>
+        </div>
+      </div>
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 fade-up">
+        <div class="lg:col-span-7 space-y-8">
+          <div>
+            <label class="text-xs tracking-[0.15em] uppercase text-graphite/60 block mb-3">Тип жилья</label>
+            <div class="flex gap-0 line-divider">
+              <button id="typeNew" onclick="setHousingType('new')" class="flex-1 py-3 text-sm tracking-wide bg-graphite text-stone transition-colors">Новостройка</button>
+              <button id="typeOld" onclick="setHousingType('old')" class="flex-1 py-3 text-sm tracking-wide border border-graphite/20 border-l-0 hover:bg-card transition-colors">Вторичка</button>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between items-baseline mb-3">
+              <label class="text-xs tracking-[0.15em] uppercase text-graphite/60">Площадь</label>
+              <span class="font-serif text-2xl text-brass"><span id="areaValue">55</span> м²</span>
+            </div>
+            <input type="range" id="areaSlider" min="25" max="150" value="55" step="1" oninput="updateCalculator()">
+            <div class="flex justify-between text-xs text-graphite/40 mt-1">
+              <span>25 м²</span>
+              <span>150 м²</span>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs tracking-[0.15em] uppercase text-graphite/60 block mb-3">Уровень ремонта</label>
+            <div class="grid grid-cols-3 gap-0">
+              <button id="levelBasic" onclick="setRepairLevel('basic')" class="py-3 text-sm tracking-wide border border-graphite/20 hover:bg-card transition-colors">Базовый</button>
+              <button id="levelEng" onclick="setRepairLevel('eng')" class="py-3 text-sm tracking-wide border border-graphite/20 border-l-0 hover:bg-card transition-colors">Инженерный</button>
+              <button id="levelAuth" onclick="setRepairLevel('auth')" class="py-3 text-sm tracking-wide border border-graphite/20 border-l-0 hover:bg-card transition-colors">Авторский</button>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs tracking-[0.15em] uppercase text-graphite/60 block mb-3">Дополнительно</label>
+            <div class="space-y-3">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" id="optDesign" class="custom-checkbox" onchange="updateCalculator()">
+                <span class="text-sm">Дизайн-проект <span class="text-graphite/40 text-xs ml-1">+3 500 ₽/м²</span></span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" id="optFloor" class="custom-checkbox" onchange="updateCalculator()">
+                <span class="text-sm">Тёплый пол <span class="text-graphite/40 text-xs ml-1">+2 800 ₽/м²</span></span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" id="optMaterials" class="custom-checkbox" onchange="updateCalculator()">
+                <span class="text-sm">Комплектация материалами <span class="text-graphite/40 text-xs ml-1">+1 200 ₽/м²</span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="bg-card p-6 sm:p-8 lg:p-10 sticky top-24">
+            <p class="text-xs tracking-[0.15em] uppercase text-graphite/60 mb-6">Предварительный расчёт</p>
+            <div class="mb-6">
+              <p class="text-xs text-graphite/50 mb-1">Стоимость ремонта</p>
+              <p class="font-serif text-4xl sm:text-5xl text-graphite"><span id="totalPrice">0</span> <span class="text-2xl text-brass">₽</span></p>
+            </div>
+            <div class="line-top pt-4 mb-6">
+              <div class="flex justify-between text-sm mb-2">
+                <span class="text-graphite/60">Срок выполнения</span>
+                <span class="font-medium"><span id="totalDays">0</span> дней</span>
+              </div>
+              <div class="flex justify-between text-sm">
+                <span class="text-graphite/60">Цена за м²</span>
+                <span class="font-medium"><span id="pricePerM2">0</span> ₽</span>
+              </div>
+            </div>
+            <button onclick="openModalWithCalc()" class="w-full bg-graphite text-stone py-4 text-sm tracking-wide hover:bg-brass transition-colors">
+              Записаться на замер →
+            </button>
+            <p class="text-xs text-graphite/40 mt-3 text-center">Расчёт предварительный. Точная смета — после осмотра.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ГАЛЕРЕЯ -->
+  <section id="projects" class="py-12 lg:py-20 line-top relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 mb-8 lg:mb-12 fade-up">
+        <div class="lg:col-span-5">
+          <p class="text-xs tracking-[0.2em] uppercase text-brass mb-3">Реализованные объекты</p>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight">
+            Проекты,<br><em class="italic">которые говорят сами</em>
+          </h2>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-0 line-top">
+        <div class="group fade-up">
+          <div class="img-zoom-wrap">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80" alt="Проект 1 — Гостиная" class="w-full aspect-[4/5] object-cover">
+          </div>
+          <div class="p-5 sm:p-6 line-top">
+            <h3 class="font-serif text-xl mb-1">ЖК «Северный», 72 м²</h3>
+            <p class="text-xs text-graphite/50 mb-3">Новостройка · Авторский</p>
+            <div class="flex justify-between text-sm">
+              <span class="text-graphite/60">Срок: 95 дней</span>
+              <span class="font-medium">2 450 000 ₽</span>
+            </div>
+          </div>
+        </div>
+        <div class="group fade-up" style="transition-delay: 0.1s;">
+          <div class="img-zoom-wrap">
+            <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800&q=80" alt="Проект 2 — Кухня" class="w-full aspect-[4/5] object-cover">
+          </div>
+          <div class="p-5 sm:p-6 line-top">
+            <h3 class="font-serif text-xl mb-1">Ул. Лесная, 48 м²</h3>
+            <p class="text-xs text-graphite/50 mb-3">Вторичка · Инженерный</p>
+            <div class="flex justify-between text-sm">
+              <span class="text-graphite/60">Срок: 60 дней</span>
+              <span class="font-medium">1 380 000 ₽</span>
+            </div>
+          </div>
+        </div>
+        <div class="group fade-up" style="transition-delay: 0.2s;">
+          <div class="img-zoom-wrap">
+            <img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=800&q=80" alt="Проект 3 — Спальня" class="w-full aspect-[4/5] object-cover">
+          </div>
+          <div class="p-5 sm:p-6 line-top">
+            <h3 class="font-serif text-xl mb-1">ЖК «Парковый», 96 м²</h3>
+            <p class="text-xs text-graphite/50 mb-3">Новостройка · Авторский</p>
+            <div class="flex justify-between text-sm">
+              <span class="text-graphite/60">Срок: 120 дней</span>
+              <span class="font-medium">3 890 000 ₽</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭТАПЫ -->
+  <section id="process" class="py-12 lg:py-20 line-top relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 mb-8 lg:mb-12 fade-up">
+        <div class="lg:col-span-5">
+          <p class="text-xs tracking-[0.2em] uppercase text-brass mb-3">Этапы работы</p>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight">
+            Четыре шага<br><em class="italic">до вашего интерьера</em>
+          </h2>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-0 line-top">
+        <div class="p-6 sm:p-8 line-right fade-up">
+          <span class="font-serif text-5xl text-brass/30 block mb-4">I</span>
+          <h3 class="font-serif text-xl mb-2">Замер и смета</h3>
+          <p class="text-sm text-graphite/60 leading-relaxed">Выезд на объект, обмер, техническое обследование. Фиксируем стоимость и сроки в договоре.</p>
+        </div>
+        <div class="p-6 sm:p-8 lg:line-right fade-up" style="transition-delay: 0.1s;">
+          <span class="font-serif text-5xl text-brass/30 block mb-4">II</span>
+          <h3 class="font-serif text-xl mb-2">Проект и согласование</h3>
+          <p class="text-sm text-graphite/60 leading-relaxed">Планировочные решения, инженерные сети, визуализация. Утверждаем каждую деталь до начала работ.</p>
+        </div>
+        <div class="p-6 sm:p-8 line-right fade-up" style="transition-delay: 0.2s;">
+          <span class="font-serif text-5xl text-brass/30 block mb-4">III</span>
+          <h3 class="font-serif text-xl mb-2">Строительство</h3>
+          <p class="text-sm text-graphite/60 leading-relaxed">Черновые и чистовые работы. Ежедневные фотоотчёты, контроль качества на каждом этапе.</p>
+        </div>
+        <div class="p-6 sm:p-8 fade-up" style="transition-delay: 0.3s;">
+          <span class="font-serif text-5xl text-brass/30 block mb-4">IV</span>
+          <h3 class="font-serif text-xl mb-2">Сдача и гарантия</h3>
+          <p class="text-sm text-graphite/60 leading-relaxed">Приёмка с чек-листом, устранение замечаний. Гарантия 3 года на все виды работ.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-12 lg:py-20 line-top relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 mb-8 lg:mb-12 fade-up">
+        <div class="lg:col-span-5">
+          <p class="text-xs tracking-[0.2em] uppercase text-brass mb-3">Частые вопросы</p>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight">
+            Отвечаем<br><em class="italic">на главное</em>
+          </h2>
+        </div>
+        <div class="lg:col-span-7 flex items-end">
+          <p class="text-graphite/70 max-w-lg">Если не нашли свой вопрос — напишите нам, ответим лично.</p>
+        </div>
+      </div>
+      <div class="fade-up max-w-4xl">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Смета может вырасти в процессе ремонта?</span>
+            <span class="faq-icon"></span>
+          </button>
+          <div class="faq-answer">
+            <p>Нет. Мы фиксируем стоимость в договоре после замера и технического обследования. Если по ходу работ обнаруживаются скрытые дефекты (например, аварийные коммуникации), мы согласовываем дополнительные работы с вами до их начала — без вашего письменного согласия сумма не меняется.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Сколько длится ремонт квартиры под ключ?</span>
+            <span class="faq-icon"></span>
+          </button>
+          <div class="faq-answer">
+            <p>Средний срок для квартиры 55–70 м² — от 70 до 100 дней в зависимости от уровня ремонта и состояния объекта. Точный срок фиксируем в договоре. За срыв срока по нашей вине предусмотрена неустойка — мы заинтересованы сдать объект вовремя.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Как я узнаю, что происходит на объекте?</span>
+            <span class="faq-icon"></span>
+          </button>
+          <div class="faq-answer">
+            <p>Каждый вечер вы получаете фотоотчёт в мессенджер: что сделано за день, что запланировано на завтра. Также у вас есть доступ к онлайн-чату с прорабом и возможность приехать на объект в любой момент в рабочее время.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Что входит в гарантию 3 года?</span>
+            <span class="faq-icon"></span>
+          </button>
+          <div class="faq-answer">
+            <p>Гарантия распространяется на все выполненные нами работы: отделку, стяжку, электрику, сантехнику, плитку, малярные работы. Если в течение 3 лет проявится дефект по нашей вине — устраняем бесплатно. Гарантия на материалы действует по условиям производителя.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ОТЗЫВЫ -->
+  <section id="reviews" class="py-12 lg:py-20 line-top relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 mb-8 lg:mb-12 fade-up">
+        <div class="lg:col-span-5">
+          <p class="text-xs tracking-[0.2em] uppercase text-brass mb-3">Отзывы</p>
+          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl leading-tight">
+            Что говорят<br><em class="italic">наши клиенты</em>
+          </h2>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-0 line-top">
+        <div class="p-6 sm:p-8 line-right fade-up">
+          <p class="font-serif text-lg italic leading-relaxed mb-6">«Смета не выросла ни на рубль. Фотоотчёты приходили каждый вечер — я видел, как квартира меняется, находясь в другом городе».</p>
+          <div class="line-top pt-4">
+            <p class="text-sm font-medium">Анна и Дмитрий</p>
+            <p class="text-xs text-graphite/50">ЖК «Северный», 72 м²</p>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8 lg:line-right fade-up" style="transition-delay: 0.1s;">
+          <p class="font-serif text-lg italic leading-relaxed mb-6">«Боялась вторички: старые стены, коммуникации. Ребята взяли всё на себя, включая согласования. Сдали на 5 дней раньше срока».</p>
+          <div class="line-top pt-4">
+            <p class="text-sm font-medium">Елена К.</p>
+            <p class="text-xs text-graphite/50">Ул. Лесная, 48 м²</p>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8 fade-up" style="transition-delay: 0.2s;">
+          <p class="font-serif text-lg italic leading-relaxed mb-6">«Авторский уровень — это не просто красиво. Это продуманные сценарии жизни: свет, хранение, розетки. Всё работает».</p>
+          <div class="line-top pt-4">
+            <p class="text-sm font-medium">Михаил С.</p>
+            <p class="text-xs text-graphite/50">ЖК «Парковый», 96 м²</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПОДВАЛ -->
+  <footer class="bg-graphite text-stone py-12 lg:py-16 relative z-10">
+    <div class="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid lg:grid-cols-12 gap-8 lg:gap-12">
+        <div class="lg:col-span-4">
+          <p class="font-serif text-2xl mb-4">СТРОЙ<span class="text-brass">ГРАД</span></p>
+          <p class="text-sm text-stone/50 leading-relaxed max-w-xs">Архитектурно-строительное бюро. Ремонт квартир под ключ с фиксированной сметой и гарантией 3 года.</p>
+        </div>
+        <div class="lg:col-span-4">
+          <p class="text-xs tracking-[0.15em] uppercase text-stone/40 mb-4">Навигация</p>
+          <div class="flex flex-col gap-2 text-sm">
+            <a href="#projects" class="hover:text-brass transition-colors">Проекты</a>
+            <a href="#process" class="hover:text-brass transition-colors">Этапы</a>
+            <a href="#calculator" class="hover:text-brass transition-colors">Калькулятор</a>
+            <a href="#reviews" class="hover:text-brass transition-colors">Отзывы</a>
+          </div>
+        </div>
+        <div class="lg:col-span-4">
+          <p class="text-xs tracking-[0.15em] uppercase text-stone/40 mb-4">Контакты</p>
+          <div class="flex flex-col gap-2 text-sm">
+            <a href="tel:+70000000000" class="hover:text-brass transition-colors">+7 (000) 000-00-00</a>
+            <a href="mailto:hello@stroygrad.ru" class="hover:text-brass transition-colors">hello@stroygrad.ru</a>
+            <p class="text-stone/50">Ежедневно 9:00 — 21:00</p>
+          </div>
+        </div>
+      </div>
+      <div class="line-top border-stone/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-2 text-xs text-stone/40">
+        <p>© 2025 СТРОЙГРАД. Все права защищены.</p>
+        <p>Политика конфиденциальности</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ПЛАВАЮЩАЯ КНОПКА -->
+  <button class="floating-btn" onclick="openModal()" aria-label="Записаться на замер">
+    <span class="dot"></span>
+    <span class="hidden sm:inline">Написать нам</span>
+    <span class="sm:hidden">Замер</span>
+  </button>
+
+  <!-- МОДАЛКА -->
+  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="bg-stone w-full max-w-lg p-6 sm:p-8 lg:p-10 relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-2xl leading-none hover:text-brass transition-colors">&times;</button>
+      <h3 class="font-serif text-2xl sm:text-3xl mb-2">Записаться на замер</h3>
+      <p class="text-sm text-graphite/60 mb-6">Оставьте контакты — перезвоним в течение 15 минут и согласуем удобное время.</p>
+      <div id="calcSummary" class="hidden bg-card p-4 mb-6 text-sm">
+        <p class="text-xs tracking-[0.15em] uppercase text-graphite/50 mb-2">Ваш предварительный расчёт</p>
+        <div class="flex justify-between mb-1">
+          <span class="text-graphite/70">Стоимость:</span>
+          <span class="font-medium" id="modalPrice">—</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-graphite/70">Срок:</span>
+          <span class="font-medium" id="modalDays">—</span>
+        </div>
+      </div>
+      <form onsubmit="submitModal(event)" class="space-y-4">
+        <div>
+          <label class="text-xs tracking-[0.15em] uppercase text-graphite/60 block mb-1">Имя</label>
+          <input type="text" required class="w-full bg-transparent border-b border-graphite/20 py-2 text-sm focus:border-brass outline-none" placeholder="Как к вам обращаться">
+        </div>
+        <div>
+          <label class="text-xs tracking-[0.15em] uppercase text-graphite/60 block mb-1">Телефон</label>
+          <input type="tel" required class="w-full bg-transparent border-b border-graphite/20 py-2 text-sm focus:border-brass outline-none" placeholder="+7 (___) ___-__-__">
+        </div>
+        <div>
+          <label class="text-xs tracking-[0.15em] uppercase text-graphite/60 block mb-1">Комментарий</label>
+          <textarea rows="2" class="w-full bg-transparent border-b border-graphite/20 py-2 text-sm focus:border-brass outline-none resize-none" placeholder="Адрес объекта или пожелания"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-graphite text-stone py-4 text-sm tracking-wide hover:bg-brass transition-colors mt-2">
+          Отправить заявку
+        </button>
+      </form>
+      <p class="text-xs text-graphite/40 mt-4 text-center">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности.</p>
+    </div>
+  </div>
+
+  <script>
+    // ========== МОБИЛЬНОЕ МЕНЮ ==========
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const burger = document.getElementById('burgerBtn');
+      menu.classList.toggle('hidden');
+      const spans = burger.querySelectorAll('span');
+      if (!menu.classList.contains('hidden')) {
+        spans[0].style.transform = 'rotate(45deg) translate(3px, 3px)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(3px, -3px)';
+      } else {
+        spans[0].style.transform = '';
+        spans[1].style.opacity = '';
+        spans[2].style.transform = '';
+      }
+    }
+
+    // ========== СЛАЙДЕР ДО/ПОСЛЕ ==========
+    const slider = document.getElementById('comparisonSlider');
+    const after = document.getElementById('comparisonAfter');
+    const handle = document.getElementById('comparisonHandle');
+    let isSliding = false;
+
+    function updateSlider(x) {
+      const rect = slider.getBoundingClientRect();
+      let percent = ((x - rect.left) / rect.width) * 100;
+      percent = Math.max(0, Math.min(100, percent));
+      after.style.width = percent + '%';
+      handle.style.left = percent + '%';
+    }
+    slider.addEventListener('mousedown', (e) => { isSliding = true; updateSlider(e.clientX); });
+    window.addEventListener('mousemove', (e) => { if (isSliding) updateSlider(e.clientX); });
+    window.addEventListener('mouseup', () => { isSliding = false; });
+    slider.addEventListener('touchstart', (e) => { isSliding = true; updateSlider(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (isSliding) updateSlider(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchend', () => { isSliding = false; });
+
+    // ========== КАЛЬКУЛЯТОР ==========
+    let housingType = 'new';
+    let repairLevel = 'eng';
+    const BASE_PRICES = {
+      new: { basic: 12000, eng: 18500, auth: 28000 },
+      old: { basic: 14500, eng: 21000, auth: 31000 }
+    };
+    const OPT_PRICES = { design: 3500, floor: 2800, materials: 1200 };
+    const BASE_DAYS_PER_M2 = {
+      new: { basic: 0.9, eng: 1.3, auth: 1.8 },
+      old: { basic: 1.1, eng: 1.5, auth: 2.0 }
+    };
+
+    function setHousingType(type) {
+      housingType = type;
+      document.getElementById('typeNew').className = type === 'new'
+        ? 'flex-1 py-3 text-sm tracking-wide bg-graphite text-stone transition-colors'
+        : 'flex-1 py-3 text-sm tracking-wide border border-graphite/20 border-r-0 hover:bg-card transition-colors';
+      document.getElementById('typeOld').className = type === 'old'
+        ? 'flex-1 py-3 text-sm tracking-wide bg-graphite text-stone transition-colors'
+        : 'flex-1 py-3 text-sm tracking-wide border border-graphite/20 border-l-0 hover:bg-card transition-colors';
+      updateCalculator();
+    }
+    function setRepairLevel(level) {
+      repairLevel = level;
+      ['Basic', 'Eng', 'Auth'].forEach(id => {
+        const btn = document.getElementById('level' + id);
+        const isActive = (level === 'basic' && id === 'Basic') ||
+                         (level === 'eng' && id === 'Eng') ||
+                         (level === 'auth' && id === 'Auth');
+        btn.className = isActive
+          ? 'py-3 text-sm tracking-wide bg-graphite text-stone transition-colors'
+          : 'py-3 text-sm tracking-wide border border-graphite/20 border-l-0 hover:bg-card transition-colors';
+      });
+      updateCalculator();
+    }
+    function updateCalculator() {
+      const area = parseInt(document.getElementById('areaSlider').value);
+      document.getElementById('areaValue').textContent = area;
+      let pricePerM2 = BASE_PRICES[housingType][repairLevel];
+      if (document.getElementById('optDesign').checked) pricePerM2 += OPT_PRICES.design;
+      if (document.getElementById('optFloor').checked) pricePerM2 += OPT_PRICES.floor;
+      if (document.getElementById('optMaterials').checked) pricePerM2 += OPT_PRICES.materials;
+      const totalPrice = Math.round(pricePerM2 * area / 1000) * 1000;
+      let days = Math.round(BASE_DAYS_PER_M2[housingType][repairLevel] * area);
+      if (document.getElementById('optDesign').checked) days += Math.round(area * 0.15);
+      if (document.getElementById('optFloor').checked) days += Math.round(area * 0.1);
+      if (document.getElementById('optMaterials').checked) days += Math.round(area * 0.05);
+      days = Math.max(20, days);
+      document.getElementById('totalPrice').textContent = totalPrice.toLocaleString('ru-RU');
+      document.getElementById('totalDays').textContent = days;
+      document.getElementById('pricePerM2').textContent = Math.round(pricePerM2).toLocaleString('ru-RU');
+    }
+
+    // ========== FAQ АККОРДЕОН ==========
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const isOpen = item.classList.contains('open');
+
+      document.querySelectorAll('.faq-item.open').forEach(other => {
+        if (other !== item) {
+          other.classList.remove('open');
+          other.querySelector('.faq-answer').style.maxHeight = '0';
+        }
+      });
+
+      if (isOpen) {
+        item.classList.remove('open');
+        answer.style.maxHeight = '0';
+      } else {
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    }
+
+    // ========== СЧЁТЧИКИ ==========
+    function animateCounter(el) {
+      const target = parseInt(el.dataset.target);
+      const duration = 1600;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * target);
+        el.textContent = current.toLocaleString('ru-RU');
+        if (progress < 1) requestAnimationFrame(tick);
+        else el.textContent = target.toLocaleString('ru-RU');
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ========== МОДАЛКА ==========
+    function openModal() {
+      document.getElementById('modalOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function openModalWithCalc() {
+      document.getElementById('modalPrice').textContent = document.getElementById('totalPrice').textContent + ' ₽';
+      document.getElementById('modalDays').textContent = document.getElementById('totalDays').textContent + ' дней';
+      document.getElementById('calcSummary').classList.remove('hidden');
+      openModal();
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    function submitModal(e) {
+      e.preventDefault();
+      alert('Заявка отправлена! Мы свяжемся с вами в течение 15 минут.');
+      closeModal();
+      e.target.reset();
+      document.getElementById('calcSummary').classList.add('hidden');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    // ========== НАБЛЮДАТЕЛЬ ЗА ПОЯВЛЕНИЕМ + СЧЁТЧИКИ ==========
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          entry.target.querySelectorAll('.counter-num').forEach(counter => {
+            if (!counter.dataset.animated) {
+              counter.dataset.animated = 'true';
+              animateCounter(counter);
+            }
+          });
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const counter = entry.target;
+          if (!counter.dataset.animated) {
+            counter.dataset.animated = 'true';
+            animateCounter(counter);
+          }
+          counterObserver.unobserve(counter);
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.counter-num').forEach(el => counterObserver.observe(el));
+
+    // ========== ИНИЦИАЛИЗАЦИЯ ==========
+    updateCalculator();
+    setHousingType('new');
+    setRepairLevel('eng');
+  </script>
+</body>
+</html>
